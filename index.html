@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pauki Tycoon – School Empire</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#bdeaff;color:#193153}
+#sceneWrap{position:absolute;inset:0 330px 0 0}
+#game{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+.panel{position:absolute;top:0;right:0;width:330px;height:100%;background:linear-gradient(180deg,#fff8e7,#eef6ff);border-left:4px solid #ffd34d;box-shadow:-8px 0 30px rgba(25,49,83,.18);padding:14px;overflow-y:auto;z-index:5}
+.panel h2{margin:2px 0 4px;font-size:22px}
+.panel .sub{font-size:13px;color:#5b6b82;margin-bottom:10px}
+.upg{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:3px solid #e3ecf7;background:#fff;border-radius:16px;padding:10px;margin:0 0 9px;cursor:pointer;font:inherit;transition:transform .08s,border-color .15s}
+.upg:hover:not(:disabled){transform:translateY(-1px);border-color:#36c878}
+.upg:disabled{opacity:.55;cursor:not-allowed}
+.upg .ico{font-size:30px;width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:13px}
+.upg b{font-size:15px;display:block}
+.upg small{color:#5b6b82;display:block;line-height:1.35}
+.upg .cost{margin-left:auto;font-weight:800;color:#b8860b;white-space:nowrap;background:#fff3c4;border-radius:999px;padding:5px 9px}
+.upg.afford{border-color:#36c878;box-shadow:0 4px 14px rgba(54,200,120,.25)}
+#hud{position:absolute;top:12px;left:12px;z-index:6;background:rgba(255,255,255,.92);border:3px solid #ffd34d;border-radius:18px;padding:10px 14px;min-width:270px;box-shadow:0 8px 24px rgba(25,49,83,.18)}
+#hud .coins{font-size:30px;font-weight:900;line-height:1}
+#hud .row{display:flex;gap:14px;font-weight:700;font-size:14px;margin-top:5px;flex-wrap:wrap}
+#xpbar{height:12px;background:#e3ecf7;border-radius:999px;overflow:hidden;margin-top:8px}
+#xpfill{height:100%;width:0;background:linear-gradient(90deg,#3478f6,#a875ff);transition:width .3s}
+#goal{position:absolute;left:12px;bottom:12px;z-index:6;background:rgba(25,49,83,.88);color:#fff;border-radius:14px;padding:9px 13px;font-weight:700;font-size:14px;max-width:min(520px,calc(100vw - 370px))}
+#goal span{color:#ffd34d}
+#topBtns{position:absolute;top:12px;right:344px;z-index:6;display:flex;gap:8px}
+.iconBtn{width:46px;height:46px;border-radius:14px;border:3px solid #ffd34d;background:#fff;font-size:21px;cursor:pointer;box-shadow:0 5px 14px rgba(25,49,83,.16)}
+#brand{position:absolute;left:12px;top:132px;z-index:5;background:rgba(255,255,255,.82);border-radius:12px;padding:6px 10px;font-size:13px;font-weight:800}
+#brand small{display:block;font-weight:600;color:#5b6b82}
+.floatTxt{position:fixed;z-index:30;pointer-events:none;color:#ffbe0b;font-weight:900;font-size:26px;text-shadow:0 2px 0 #7a5200,0 3px 8px rgba(0,0,0,.3);transform:translate(-50%,-50%)}
+#toast{position:absolute;left:50%;top:86px;transform:translateX(-50%) translateY(-16px);z-index:20;background:#193153;color:#fff;font-weight:800;border:3px solid #ffd34d;border-radius:999px;padding:10px 18px;opacity:0;pointer-events:none;transition:all .25s;white-space:nowrap;max-width:92vw;text-overflow:ellipsis;overflow:hidden}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#quiz{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:15;width:min(430px,92vw);background:#fff;border:4px solid #a875ff;border-radius:22px;padding:16px;box-shadow:0 18px 44px rgba(25,49,83,.3);text-align:center}
+#quiz[hidden]{display:none}
+#quiz h3{margin:0 0 4px;font-size:20px}
+#quiz .q{font-size:24px;font-weight:900;margin:10px 0 14px}
+#quiz .answers{display:flex;gap:10px}
+#quiz button{flex:1;font:inherit;font-weight:900;font-size:18px;padding:13px;border-radius:14px;border:3px solid #3478f6;background:#eef6ff;cursor:pointer}
+#quiz button:hover{background:#3478f6;color:#fff}
+#quiz .reward{color:#b8860b;font-weight:800}
+#start{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:linear-gradient(180deg,rgba(90,180,255,.25),rgba(25,49,83,.45));padding:16px}
+#start[hidden]{display:none}
+.card{background:rgba(255,255,255,.96);border:5px solid #ffd34d;border-radius:28px;max-width:560px;width:100%;text-align:center;padding:26px 28px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.card .owl{font-size:64px;line-height:1}
+.card h1{margin:6px 0 2px;font-size:clamp(32px,6vw,52px);line-height:1.02}
+.card h1 span{color:#3478f6}
+.card p{font-size:17px;line-height:1.45;color:#40536e}
+#playBtn{font:inherit;font-size:24px;font-weight:900;color:#fff;background:linear-gradient(180deg,#45d98a,#1fae5f);border:0;border-bottom:6px solid #12804a;border-radius:18px;padding:15px 54px;cursor:pointer}
+#playBtn:active{transform:translateY(3px);border-bottom-width:3px}
+.how{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px;font-size:13px;font-weight:700}
+.how span{background:#eef6ff;border-radius:999px;padding:6px 10px}
+@media(max-width:820px){
+ #sceneWrap{inset:0 0 178px 0}
+ .panel{top:auto;bottom:0;left:0;right:0;width:100%;height:178px;border-left:0;border-top:4px solid #ffd34d;padding:10px;overflow-x:auto;overflow-y:hidden;white-space:nowrap}
+ .panel h2,.panel .sub{display:none}
+ .upg{display:inline-flex;width:238px;vertical-align:top;margin-right:8px;white-space:normal}
+ #topBtns{right:12px}
+ #hud{min-width:0;padding:8px 11px}#hud .coins{font-size:23px}
+ #brand{display:none}
+ #goal{bottom:190px;max-width:calc(100vw - 24px);font-size:13px}
+ #quiz{bottom:196px}
+}
+</style>
+</head>
+<body>
+<div id="sceneWrap"><canvas id="game"></canvas></div>
+
+<div id="hud">
+  <div class="coins">🪙 <span id="coins">0</span></div>
+  <div class="row"><span>⚡ <span id="income">0</span>/s</span><span>👆 +<span id="clickPow">1</span> / Klick</span><span>⭐ Level <span id="level">1</span></span></div>
+  <div id="xpbar"><div id="xpfill"></div></div>
+  <div class="row" style="font-size:12px;color:#5b6b82"><span id="xpText">0 / 50 XP</span></div>
+</div>
+<div id="brand">🦉 Pauki · FragPauki.de<small>Lernen. Ohne Umwege.</small></div>
+<div id="topBtns">
+  <button class="iconBtn" id="muteBtn" title="Sound an/aus">🔊</button>
+  <button class="iconBtn" id="resetBtn" title="Fortschritt zurücksetzen">↺</button>
+</div>
+<div id="goal">🎯 Ziel: <span id="goalText">Klicke auf die Schule!</span></div>
+<div id="toast"></div>
+
+<aside class="panel">
+  <h2>🏗️ Campus ausbauen</h2>
+  <div class="sub">Gebäude geben Münzen pro Sekunde, mehr Klick-Power und XP. Ab Level 5 / 10 / 20 verdoppelt sich die Produktion!</div>
+  <div id="shop"></div>
+  <div class="sub">💡 Alle 45 Sekunden stellt Pauki eine Quizfrage – richtige Antwort = Münzregen. Ziehen dreht die Kamera.</div>
+</aside>
+
+<div id="quiz" hidden>
+  <h3>🦉 Pauki fragt!</h3>
+  <div class="reward" id="quizReward"></div>
+  <div class="q" id="quizQ"></div>
+  <div class="answers">
+    <button id="ansA"></button>
+    <button id="ansB"></button>
+  </div>
+</div>
+
+<div id="start">
+  <div class="card">
+    <div class="owl">🦉</div>
+    <h1>Pauki Tycoon<br><span>School Empire</span></h1>
+    <p>Baue aus einer kleinen Schule ein riesiges Lern-Imperium! Klicke auf die Schule, kaufe Gebäude und beantworte Paukis Quizfragen.</p>
+    <div class="how"><span>👆 Schule klicken = Münzen</span><span>🏫 6 Gebäude</span><span>🧠 Quiz-Bonus</span><span>⭐ Level &amp; Meilensteine</span></div>
+    <p style="font-weight:800;color:#193153">FragPauki.de – Lernen. Ohne Umwege.</p>
+    <button id="playBtn">▶ Spielen</button>
+  </div>
+</div>
+
+<script src="three.min.js"></script>
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<script>
+"use strict";
+/* ============ Config (Balancing geprüft/übernommen von Arena Astra) ============ */
+const BUILDINGS=[
+ {name:"Klassenzimmer",icon:"🏫",base:10,   mult:1.45,rate:0.65,click:0.25,xp:5,  color:0xffb347,roof:0xe4572e,pos:[-7.5,3.6]},
+ {name:"Bibliothek",   icon:"📚",base:160,  mult:1.48,rate:4,   click:0.5, xp:12, color:0x599cff,roof:0x2b4c9b,pos:[-7.5,-3.4]},
+ {name:"Labor",        icon:"🧪",base:720,  mult:1.50,rate:18,  click:1,   xp:25, color:0x30cfac,roof:0x0e7c86,pos:[7.5,-3.4]},
+ {name:"Sportplatz",   icon:"⚽",base:3200, mult:1.52,rate:75,  click:2,   xp:45, color:0x75c94f,roof:0xffffff,pos:[7.5,3.6]},
+ {name:"Cafeteria",    icon:"🍎",base:12500,mult:1.55,rate:300, click:5,   xp:75, color:0xff6688,roof:0xc9184a,pos:[-7.5,10.2]},
+ {name:"Pauki-Turm",   icon:"🦉",base:48000,mult:1.58,rate:1200,click:10,  xp:120,color:0xa875ff,roof:0x5a189a,pos:[7.5,10.2]}
+];
+const SAVE_KEY="pauki_tycoon_v1";
+let state={coins:0,xp:0,muted:false,quizTimer:0,totalClicks:0,levels:BUILDINGS.map(()=>0)};
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&Array.isArray(s.levels)){state.coins=+s.coins||0;state.xp=+s.xp||0;state.muted=!!s.muted;state.totalClicks=+s.totalClicks||0;state.levels=BUILDINGS.map((_,i)=>Math.max(0,Math.min(999,s.levels[i]|0)));}}catch(e){}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){}}
+setInterval(save,5000);addEventListener("pagehide",save);
+
+const fmtN=new Intl.NumberFormat("de-DE",{maximumFractionDigits:0});
+const fmtC=new Intl.NumberFormat("de-DE",{notation:"compact",maximumFractionDigits:1});
+const fmt=n=>n>=1e6?fmtC.format(n):fmtN.format(Math.floor(n));
+const fmtRate=n=>n>=100?fmt(n):n.toLocaleString("de-DE",{maximumFractionDigits:2});
+const level=()=>1+Math.floor(state.xp/50);
+const milestoneMult=n=>n>=20?8:n>=10?4:n>=5?2:1;
+const cost=i=>Math.ceil(BUILDINGS[i].base*Math.pow(BUILDINGS[i].mult,state.levels[i]));
+const unlocked=i=>i===0||state.levels[i-1]>=(i===1?3:1);
+const income=()=>BUILDINGS.reduce((s,b,i)=>s+b.rate*state.levels[i]*milestoneMult(state.levels[i]),0)*(1+(level()-1)*0.05);
+const clickPower=()=>1+BUILDINGS.reduce((s,b,i)=>s+b.click*state.levels[i],0);
+
+/* ============ Audio (erst nach Interaktion) ============ */
+let audio=null;
+function beep(freq,dur,type,vol,delay){
+  if(state.muted)return;
+  try{
+    if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==="suspended")audio.resume();
+    const t=audio.currentTime+(delay||0),o=audio.createOscillator(),g=audio.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(vol||0.05,t);g.gain.exponentialRampToValueAtTime(0.001,t+(dur||0.13));
+    o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+(dur||0.13)+0.02);
+  }catch(e){}
+}
+const sndClick=()=>{beep(880,0.09,"triangle",0.05);beep(1320,0.12,"sine",0.04,0.05);};
+const sndBuy=()=>{[523,659,784,1047].forEach((f,i)=>beep(f,0.16,"triangle",0.055,i*0.07));};
+const sndWin=()=>{[659,784,988,1319,1568].forEach((f,i)=>beep(f,0.2,"triangle",0.06,i*0.08));};
+const sndBad=()=>beep(220,0.25,"sawtooth",0.035);
+
+/* ============ CrazyGames SDK v3 (defensiv) ============ */
+let sdk=null,gameplayOn=false,playing=false;
+(async()=>{try{if(window.CrazyGames&&window.CrazyGames.SDK){await window.CrazyGames.SDK.init();sdk=window.CrazyGames.SDK;syncGameplay();}}catch(e){}})();
+function syncGameplay(){
+  if(!sdk||!sdk.game)return;
+  const active=playing&&!document.hidden;
+  if(active===gameplayOn)return;
+  try{if(active)sdk.game.gameplayStart();else sdk.game.gameplayStop();gameplayOn=active;}catch(e){}
+}
+
+/* ============ Three.js Szene ============ */
+const canvas=document.getElementById("game"),wrap=document.getElementById("sceneWrap");
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9fdcff);
+scene.fog=new THREE.Fog(0x9fdcff,55,110);
+const camera=new THREE.PerspectiveCamera(46,1,0.1,200);
+let camAz=0,camAzT=0;
+function placeCamera(){
+  const r=31;
+  camera.position.set(Math.sin(camAz)*r,22,Math.cos(camAz)*r);
+  camera.lookAt(0,0.6,2.2);
+}
+scene.add(new THREE.HemisphereLight(0xffffff,0x8fce6e,0.95));
+const sun=new THREE.DirectionalLight(0xfff3d5,1.7);
+sun.position.set(14,26,10);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-22;sun.shadow.camera.right=22;sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;
+scene.add(sun);
+
+const boxGeo=new THREE.BoxGeometry(1,1,1),sphGeo=new THREE.SphereGeometry(0.5,18,14),
+      cylGeo=new THREE.CylinderGeometry(0.5,0.5,1,14),coneGeo=new THREE.ConeGeometry(0.5,1,14);
+const matCache={};
+const mat=c=>matCache[c]||(matCache[c]=new THREE.MeshLambertMaterial({color:c}));
+function mesh(geo,color,x,y,z,sx,sy,sz,parent){
+  const m=new THREE.Mesh(geo,mat(color));
+  m.position.set(x,y,z);m.scale.set(sx,sy,sz);
+  m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m;
+}
+const box=(c,x,y,z,sx,sy,sz,p)=>mesh(boxGeo,c,x,y,z,sx,sy,sz,p);
+
+/* Boden, Wege, Deko */
+box(0x7ec850,0,-0.3,2,30,0.6,30);
+box(0x8fd45e,0,-0.02,2,28,0.08,28);
+box(0xf2e3b3,0,0.04,2,3.4,0.08,27);            // Hauptweg
+box(0xf2e3b3,0,0.04,0.1,24,0.08,3);            // Querweg
+box(0xf2e3b3,0,0.04,10.2,24,0.08,2.6);
+const fountain=new THREE.Group();fountain.position.set(0,0,6.8);scene.add(fountain);
+mesh(cylGeo,0xcfd8e3,0,0.35,0,3.4,0.7,3.4,fountain);
+mesh(cylGeo,0x4fc3f7,0,0.72,0,3,0.12,3,fountain);
+mesh(cylGeo,0xcfd8e3,0,1,0,0.5,1.4,0.5,fountain);
+mesh(sphGeo,0x81d4fa,0,1.95,0,0.9,0.9,0.9,fountain);
+function tree(x,z,s){
+  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s||1);scene.add(g);
+  mesh(cylGeo,0x8a5a33,0,0.7,0,0.45,1.4,0.45,g);
+  mesh(sphGeo,0x2e9e4f,0,2.1,0,2.1,2.3,2.1,g);
+  mesh(sphGeo,0x3cb85c,0.55,1.6,0.3,1.3,1.3,1.3,g);
+  mesh(sphGeo,0xff5d5d,0.6,2.3,0.75,0.22,0.22,0.22,g);
+  mesh(sphGeo,0xff5d5d,-0.7,1.9,0.55,0.22,0.22,0.22,g);
+}
+[[-12,-8],[12,-8],[-12,7],[12,7],[-4,-9.5],[4,-9.5],[-12.5,-1],[12.5,-1],[-3.5,13.5],[3.5,13.5],[-12,13.8],[12,13.8]].forEach(p=>tree(p[0],p[1],0.9+Math.random()*0.5));
+for(let i=0;i<40;i++){const c=[0xff6b9d,0xffd34d,0xffffff,0xff8c42][i%4];
+  mesh(sphGeo,c,-13+Math.random()*26,0.18,-10+Math.random()*25,0.28,0.28,0.28).castShadow=false;}
+/* Wolken + Sonne */
+const clouds=[];
+for(let i=0;i<6;i++){const g=new THREE.Group();g.position.set(-26+i*10,14+Math.random()*4,-22-Math.random()*8);scene.add(g);
+  [[0,0,0,4.4],[2.2,-0.3,0,3.2],[-2.2,-0.3,0,3]].forEach(p=>{const m=mesh(sphGeo,0xffffff,p[0],p[1],p[2],p[3],p[3]*0.45,p[3]*0.6,g);m.castShadow=false;});
+  clouds.push(g);}
+mesh(sphGeo,0xffd93b,-19,17,-26,4.5,4.5,4.5).castShadow=false;
+
+/* Text-Sprite für Gebäude-Namen */
+function label(text,color){
+  const c=document.createElement("canvas");c.width=512;c.height=112;
+  const x=c.getContext("2d");
+  x.fillStyle="rgba(255,255,255,0.94)";x.strokeStyle=color;x.lineWidth=10;
+  x.beginPath();x.roundRect(8,8,496,96,42);x.fill();x.stroke();
+  x.fillStyle="#193153";x.font="900 46px system-ui,Arial";x.textAlign="center";x.textBaseline="middle";
+  x.fillText(text,256,58);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
+  sp.scale.set(5.4,1.18,1);return sp;
+}
+
+/* Zentrale Schule (klickbar) */
+const school=new THREE.Group();school.position.set(0,0,-3.6);scene.add(school);
+(function buildSchool(){
+  box(0xfff3d6,0,2.1,0,7,4.2,4.6,school);
+  box(0xffd9a0,0,0.35,0,7.5,0.7,5.1,school);
+  const roof=mesh(coneGeo,0xe4572e,0,5.5,0,9.6,2.8,6.4,school);roof.rotation.y=Math.PI/4;
+  box(0xffffff,0,3.1,2.34,4.6,1.05,0.12,school); // Schild
+  box(0x3478f6,0,3.1,2.42,4.2,0.7,0.06,school);
+  box(0x8a5a33,0,1.05,2.36,1.3,2.1,0.14,school);
+  mesh(sphGeo,0xffd34d,0.42,1.05,2.48,0.16,0.16,0.16,school);
+  [-2.5,-1.25,1.25,2.5].forEach(x=>{box(0xbfe9ff,x,2.2,2.34,0.85,1.05,0.1,school);box(0xffffff,x,2.2,2.4,0.95,0.12,0.05,school);});
+  [-3.6,3.6].forEach(x=>{box(0xffe8bd,x,1.6,0,1.5,3.2,3.8,school);
+    const r=mesh(coneGeo,0xc94f24,x,4.05,0,2.7,1.7,2.7,school);r.rotation.y=Math.PI/4;});
+  mesh(cylGeo,0xffffff,0,7.6,0,0.1,1.8,0.1,school);
+  const flag=box(0x3478f6,0.75,8.15,0,1.5,0.75,0.06,school);flag.name="flag";
+  const l=label("🏫 Pauki-Schule","#e4572e");l.position.set(0,7.1,0);school.add(l);
+})();
+
+/* Pauki-Maskottchen (Eule aus Primitiven) */
+const pauki=new THREE.Group();pauki.position.set(3.4,0,6.8);scene.add(pauki);
+let wingL,wingR;
+(function buildPauki(){
+  mesh(cylGeo,0xffd34d,0,0.25,0,1.9,0.5,1.9,pauki); // Podest
+  const body=mesh(sphGeo,0x5b7fff,0,1.65,0,1.9,2.3,1.7,pauki);
+  mesh(sphGeo,0xeaf2ff,0,1.35,0.62,1.25,1.55,0.85,pauki); // Bauch
+  [-0.42,0.42].forEach(x=>{
+    mesh(sphGeo,0xffffff,x,2.15,0.72,0.62,0.72,0.4,pauki);
+    mesh(sphGeo,0x193153,x,2.12,0.94,0.3,0.36,0.2,pauki);
+    mesh(sphGeo,0xffffff,x+0.09,2.24,1.03,0.12,0.12,0.08,pauki);
+    const ear=mesh(coneGeo,0x3d5bd6,x*1.35,2.95,0,0.5,0.85,0.5,pauki);ear.rotation.z=-x*0.5;
+    mesh(sphGeo,0xffb3c7,x*1.75,1.78,0.72,0.34,0.24,0.16,pauki); // Wangen
+  });
+  const beak=mesh(coneGeo,0xff9f1c,0,1.82,0.92,0.42,0.55,0.42,pauki);beak.rotation.x=Math.PI/2+0.35;
+  wingL=mesh(sphGeo,0x3d5bd6,-1.05,1.7,0,0.55,1.5,0.9,pauki);wingL.rotation.z=0.45;
+  wingR=mesh(sphGeo,0x3d5bd6,1.05,1.7,0,0.55,1.5,0.9,pauki);wingR.rotation.z=-0.45;
+  [-0.4,0.4].forEach(x=>box(0xff9f1c,x,0.58,0.35,0.5,0.16,0.75,pauki));
+  const l=label("🦉 Pauki","#5b7fff");l.position.set(0,3.85,0);l.scale.set(3.6,0.79,1);pauki.add(l);
+})();
+
+/* Gebäude-Plots */
+const plots=BUILDINGS.map(b=>{
+  const g=new THREE.Group();g.position.set(b.pos[0],0,b.pos[1]);scene.add(g);return g;
+});
+function windows(g,w,h,z,rows){
+  for(let r=0;r<rows;r++)for(let i=-1;i<=1;i++)
+    box(0xdaf5ff,i*w*0.28,0.9+r*(h-1)/Math.max(1,rows),z,0.62,0.72,0.08,g);
+}
+function buildPlot(i){
+  const b=BUILDINGS[i],g=plots[i],n=state.levels[i];
+  while(g.children.length)g.remove(g.children[0]);
+  box(0xd9e8c8,0,0.06,0,5.6,0.12,5,g);
+  const hex="#"+b.color.toString(16).padStart(6,"0");
+  const l=label(b.icon+" "+b.name,hex);
+  if(n===0){
+    box(0xb9dba1,0,0.16,0,4.6,0.2,3.8,g);
+    mesh(cylGeo,0x8a5a33,1.9,0.9,1.7,0.14,1.8,0.14,g);
+    box(b.color,1.9,1.95,1.7,1.5,0.85,0.1,g);
+    box(0xffffff,1.9,1.95,1.77,1.25,0.55,0.05,g);
+    l.position.set(0,3.1,0);g.add(l);return;
+  }
+  const h=1.7+Math.log2(n+1)*1.05+(i===5?n*0.12:0);
+  if(i===3){ // Sportplatz
+    box(0x4caf50,0,0.22,0,5.4,0.3,4.4,g);
+    box(0xffffff,0,0.4,0,0.16,0.06,4.2,g);
+    mesh(cylGeo,0xffffff,0,0.4,0,1.5,0.05,1.5,g);
+    [-2.45,2.45].forEach(x=>{box(0xffffff,x,0.85,0,0.14,1.15,1.9,g);});
+    const standH=0.7+Math.min(2.4,n*0.22);
+    box(0xffd34d,0,standH/2,-2.65,5.2,standH,0.8,g);
+    box(0xe4572e,0,standH+0.18,-2.65,5.4,0.3,1,g);
+    mesh(sphGeo,0xffffff,0.9,0.62,0.8,0.5,0.5,0.5,g);
+    l.position.set(0,standH+1.7,0);g.add(l);return;
+  }
+  if(i===5){ // Pauki-Turm
+    mesh(cylGeo,b.color,0,h/2+0.4,0,3.1,h+0.8,3.1,g);
+    mesh(cylGeo,0xffffff,0,h+0.95,0,3.7,0.45,3.7,g);
+    mesh(coneGeo,b.roof,0,h+2.5,0,4.3,2.9,4.3,g);
+    mesh(cylGeo,0xffffff,0,h*0.72,1.58,1.25,0.14,1.25,g).rotation.x=Math.PI/2; // Uhr
+    box(0x193153,0,h*0.72,1.68,0.1,0.5,0.05,g);
+    box(0x8a5a33,0,0.85,1.52,0.95,1.7,0.14,g);
+    for(let r=0;r<Math.min(5,n);r++)box(0xffe9a8,0,1.9+r*0.95,1.5,0.55,0.62,0.1,g);
+    l.position.set(0,h+4.6,0);g.add(l);return;
+  }
+  box(b.color,0,h/2,0,4.4,h,3.7,g);
+  box(0xffffff,0,0.3,0,4.75,0.6,4.05,g);
+  const roof=mesh(coneGeo,b.roof,0,h+0.75,0,6.1,1.6,5.1,g);roof.rotation.y=Math.PI/4;
+  windows(g,4.4,h,1.89,Math.max(1,Math.min(4,Math.floor(h/1.15))));
+  box(0x8a5a33,0,0.75,1.9,0.95,1.5,0.12,g);
+  if(i===0){box(0x2e6b4f,-1.55,1.15,1.92,1.1,0.85,0.07,g);}                 // Tafel
+  if(i===1){[0xe4572e,0xffd34d,0x36c878,0x3478f6].forEach((c,k)=>box(c,-1.65+k*0.42,1.15,1.95,0.34,1.15,0.12,g));} // Bücher
+  if(i===2){mesh(sphGeo,0xbfe9ff,1.35,h+0.55,0,1.5,1.1,1.5,g);mesh(cylGeo,0xffffff,-1.6,h+1.5,0,0.09,2.2,0.09,g);mesh(sphGeo,0xff5d5d,-1.6,h+2.65,0,0.3,0.3,0.3,g);}
+  if(i===4){for(let k=0;k<5;k++)box(k%2?0xffffff:0xff6688,-1.6+k*0.8,1.85,2.25,0.8,0.1,0.95,g); // Markise
+    [-1.5,1.5].forEach(x=>{box(0x8a5a33,x,0.45,2.5,1.3,0.14,0.8,g);});}
+  if(n>=5)box(0xffd34d,0,h+0.12,0,4.7,0.24,4,g);       // Goldband Meilenstein
+  if(n>=10)mesh(sphGeo,0xffd34d,0,h+1.85,0,0.65,0.65,0.65,g);
+  l.position.set(0,h+2.35,0);g.add(l);
+}
+BUILDINGS.forEach((_,i)=>buildPlot(i));
+
+/* Schüler-Würfel laufen über Wege */
+const students=[];
+const skin=[0xffd9b3,0xc98a5e,0x8a5a3b,0xffe3c2],cloth=[0xff5d5d,0x3478f6,0x36c878,0xffd34d,0xa875ff,0xff8c42];
+for(let i=0;i<14;i++){
+  const g=new THREE.Group();scene.add(g);
+  box(cloth[i%6],0,0.62,0,0.55,0.75,0.4,g);
+  box(skin[i%4],0,1.28,0,0.52,0.52,0.52,g);
+  box(0x3a2a1a,0,1.58,-0.03,0.56,0.16,0.56,g);
+  box(cloth[(i+2)%6],0,0.68,-0.32,0.45,0.6,0.2,g); // Rucksack
+  students.push({g,t:Math.random(),speed:0.016+Math.random()*0.014,off:(Math.random()-0.5)*1.6});
+}
+function moveStudents(time){
+  students.forEach(s=>{
+    const p=((s.t+time*s.speed)%1+1)%1,per=p*4;
+    let x,z,rot;
+    if(per<1){x=-8+per*16;z=0.1+s.off;rot=Math.PI/2;}
+    else if(per<2){x=8+s.off*0.4;z=0.1+(per-1)*10;rot=0;}
+    else if(per<3){x=8-(per-2)*16;z=10.2+s.off;rot=-Math.PI/2;}
+    else{x=-8+s.off*0.4;z=10.2-(per-3)*10;rot=Math.PI;}
+    s.g.position.set(x,Math.abs(Math.sin(time*7+s.t*40))*0.09,z);
+    s.g.rotation.y=rot;
+  });
+}
+
+/* Münz-Partikel */
+const particles=[];
+function coinBurst(x,y,z,count,big){
+  for(let i=0;i<(count||10);i++){
+    const m=mesh(cylGeo,0xffd34d,x,y,z,0.42,0.09,0.42);
+    m.rotation.x=Math.PI/2;
+    particles.push({m,vx:(Math.random()-0.5)*4,vy:3.5+Math.random()*3.5,vz:(Math.random()-0.5)*4,life:0,max:big?1.5:0.95,spin:6+Math.random()*8});
+  }
+}
+
+/* ============ UI ============ */
+const $=id=>document.getElementById(id);
+const shopEl=$("shop"),shopBtns=[];
+BUILDINGS.forEach((b,i)=>{
+  const btn=document.createElement("button");btn.className="upg";
+  btn.innerHTML='<span class="ico" style="background:#'+b.color.toString(16).padStart(6,"0")+'33">'+b.icon+'</span>'+
+    '<span><b>'+b.name+' <span class="lv"></span></b><small class="info"></small></span><span class="cost"></span>';
+  btn.onclick=()=>buy(i);
+  shopEl.appendChild(btn);shopBtns.push(btn);
+});
+let toastTimer=null;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);}
+function goalText(){
+  if(state.levels[0]===0)return "Klicke auf die Schule und baue dein erstes Klassenzimmer (10 🪙)!";
+  if(state.levels[1]===0)return state.levels[0]<3?"Bringe das Klassenzimmer auf Level 3 – dann öffnet die Bibliothek!":"Baue die Bibliothek 📚!";
+  if(state.levels[2]===0)return "Baue das Labor 🧪 für noch mehr Münzen!";
+  if(state.levels[3]===0)return "Baue den Sportplatz ⚽!";
+  if(state.levels[4]===0)return "Baue die Cafeteria 🍎!";
+  if(state.levels[5]===0)return "Krönung: Baue den Pauki-Turm 🦉!";
+  if(BUILDINGS.some((_,i)=>state.levels[i]<5))return "Bringe alle Gebäude auf Level 5 = 2× Produktion!";
+  return "Pauki-Imperium! Weiter ausbauen & Level sammeln ⭐";
+}
+function refreshUI(){
+  $("coins").textContent=fmt(state.coins);
+  $("income").textContent=fmtRate(income());
+  $("clickPow").textContent=fmtRate(clickPower());
+  $("level").textContent=level();
+  const xpIn=state.xp%50;
+  $("xpfill").style.width=(xpIn/50*100)+"%";
+  $("xpText").textContent=xpIn+" / 50 XP bis Level "+(level()+1);
+  $("goalText").textContent=goalText();
+  BUILDINGS.forEach((b,i)=>{
+    const btn=shopBtns[i],n=state.levels[i],c=cost(i),un=unlocked(i);
+    btn.querySelector(".lv").textContent=n?"· Lv. "+n:"";
+    btn.querySelector(".info").textContent=!un
+      ?"🔒 Braucht "+BUILDINGS[i-1].name+" Lv. "+(i===1?3:1)
+      :"+"+fmtRate(b.rate*milestoneMult(n))+" 🪙/s · +"+b.click+" Klick · +"+b.xp+" XP"+(n>=5?" · "+milestoneMult(n)+"× Bonus":"");
+    btn.querySelector(".cost").textContent=un?fmt(c)+" 🪙":"🔒";
+    btn.disabled=!un||state.coins<c;
+    btn.classList.toggle("afford",un&&state.coins>=c);
+  });
+  $("muteBtn").textContent=state.muted?"🔇":"🔊";
+}
+function floatText(x,y,text,color){
+  const el=document.createElement("div");el.className="floatTxt";el.textContent=text;
+  if(color)el.style.color=color;
+  el.style.left=x+"px";el.style.top=y+"px";document.body.appendChild(el);
+  el.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},
+              {transform:"translate(-50%,-190%) scale(1.25)",opacity:0}],
+             {duration:850,easing:"ease-out"}).onfinish=()=>el.remove();
+}
+let popT=plots.map(()=>0),schoolPop=0,paukiJump=0;
+function buy(i){
+  const c=cost(i);
+  if(!unlocked(i)||state.coins<c)return;
+  const oldLevel=level();
+  state.coins-=c;state.levels[i]++;state.xp+=BUILDINGS[i].xp;
+  buildPlot(i);popT[i]=1;sndBuy();save();refreshUI();
+  const b=BUILDINGS[i];
+  coinBurst(b.pos[0],3,b.pos[1],14);
+  if(state.levels[i]===1)toast(b.icon+" "+b.name+" gebaut!");
+  else if([5,10,20].includes(state.levels[i]))toast("🎉 "+b.name+" Lv. "+state.levels[i]+" – Produktion ×"+milestoneMult(state.levels[i])+"!");
+  if(level()>oldLevel){toast("⭐ Level "+level()+"! +5% Einkommen");sndWin();coinBurst(0,6,-3.6,22,true);}
+}
+
+/* ============ Quiz alle ~45s ============ */
+const VOCAB=[["Hund","dog","cat"],["Schule","school","house"],["Buch","book","bag"],["Apfel","apple","orange"],
+ ["Wasser","water","fire"],["Freund","friend","enemy"],["Sonne","sun","moon"],["Katze","cat","dog"],
+ ["Lehrer","teacher","student"],["Zahl","number","letter"],["rot","red","blue"],["groß","big","small"]];
+let quiz=null,quizAge=0;
+function showQuiz(){
+  if(quiz)return;
+  let q,correct,wrong;
+  if(Math.random()<0.5){
+    const a=2+Math.floor(Math.random()*9),b=2+Math.floor(Math.random()*9);
+    q="Was ist "+a+" × "+b+"?";correct=a*b;wrong=correct+(Math.random()<0.5?2:-2);
+  }else{
+    const v=VOCAB[Math.floor(Math.random()*VOCAB.length)];
+    q="Englisch für „"+v[0]+"“?";correct=v[1];wrong=v[2];
+  }
+  const reward=Math.ceil(Math.max(25,income()*12+clickPower()*20));
+  const correctIsA=Math.random()<0.5;
+  quiz={correct,reward,correctIsA};quizAge=0;
+  $("quizQ").textContent=q;
+  $("quizReward").textContent="Richtig = +"+fmt(reward)+" 🪙 Münzregen!";
+  $("ansA").textContent="A: "+(correctIsA?correct:wrong);
+  $("ansB").textContent="B: "+(correctIsA?wrong:correct);
+  $("quiz").hidden=false;beep(988,0.15,"triangle",0.05);
+}
+function answerQuiz(isA){
+  if(!quiz)return;
+  const q=quiz;quiz=null;$("quiz").hidden=true;
+  if(isA===q.correctIsA){
+    state.coins+=q.reward;state.xp+=10;sndWin();
+    coinBurst(0,7,-2,36,true);coinBurst(-7,5,4,18,true);coinBurst(7,5,4,18,true);
+    paukiJump=1;toast("🎉 Richtig! +"+fmt(q.reward)+" 🪙");
+    floatText(innerWidth/2,innerHeight/2-60,"+"+fmt(q.reward)+" 🪙","#36c878");
+  }else{
+    sndBad();toast("❌ Leider falsch – richtig war: "+q.correct);
+  }
+  save();refreshUI();
+}
+$("ansA").onclick=()=>answerQuiz(true);
+$("ansB").onclick=()=>answerQuiz(false);
+
+/* ============ Eingabe: Klick vs. Ziehen ============ */
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
+const clickTargets=[school,pauki,...plots];
+let down=null;
+canvas.addEventListener("pointerdown",e=>{
+  if(!playing)return;
+  down={x:e.clientX,y:e.clientY,id:e.pointerId,az:camAzT,moved:false};
+});
+canvas.addEventListener("pointermove",e=>{
+  if(!down||e.pointerId!==down.id)return;
+  const dx=e.clientX-down.x;
+  if(Math.abs(dx)>8||Math.abs(e.clientY-down.y)>8)down.moved=true;
+  if(down.moved)camAzT=Math.max(-0.65,Math.min(0.65,down.az-dx*0.004));
+});
+canvas.addEventListener("pointerup",e=>{
+  if(!down||e.pointerId!==down.id)return;
+  const wasDrag=down.moved;down=null;
+  if(wasDrag||!playing)return;
+  const r=canvas.getBoundingClientRect();
+  pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(pointer,camera);
+  const hit=ray.intersectObjects(clickTargets,true)[0];
+  if(!hit)return;
+  const gain=clickPower();
+  state.coins+=gain;state.totalClicks++;
+  schoolPop=1;paukiJump=Math.max(paukiJump,0.55);
+  coinBurst(hit.point.x,hit.point.y+0.4,hit.point.z,7);
+  floatText(e.clientX,e.clientY,"+"+fmt(gain)+" 🪙");
+  sndClick();refreshUI();
+});
+canvas.addEventListener("pointercancel",()=>down=null);
+
+$("muteBtn").onclick=()=>{state.muted=!state.muted;save();refreshUI();if(!state.muted)sndClick();};
+$("resetBtn").onclick=()=>{
+  if(!confirm("Wirklich den ganzen Fortschritt löschen?"))return;
+  state={coins:0,xp:0,muted:state.muted,quizTimer:0,totalClicks:0,levels:BUILDINGS.map(()=>0)};
+  BUILDINGS.forEach((_,i)=>buildPlot(i));save();refreshUI();toast("↺ Neustart – viel Erfolg!");
+};
+$("playBtn").onclick=()=>{
+  $("start").hidden=true;playing=true;sndBuy();syncGameplay();
+  toast("👆 Klicke auf die Schule!");
+};
+document.addEventListener("visibilitychange",()=>{
+  last=performance.now();
+  if(document.hidden){save();if(audio)audio.suspend();}
+  else if(audio&&!state.muted)audio.resume();
+  syncGameplay();
+});
+
+/* ============ Resize + Loop ============ */
+function resize(){
+  const w=wrap.clientWidth||innerWidth,h=wrap.clientHeight||innerHeight;
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+addEventListener("resize",resize);resize();placeCamera();refreshUI();
+let last=performance.now(),gameTime=0,hudT=0;
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min((now-last)/1000,0.25);last=now;
+  if(document.hidden)return;
+  if(playing){
+    gameTime+=dt;
+    state.coins+=income()*dt;
+    state.quizTimer+=dt;
+    if(state.quizTimer>=45){state.quizTimer=0;showQuiz();}
+    if(quiz){quizAge+=dt;if(quizAge>20){quiz=null;$("quiz").hidden=true;}}
+    hudT+=dt;if(hudT>=0.12){hudT=0;refreshUI();}
+  }
+  camAz+=(camAzT-camAz)*Math.min(1,dt*7);placeCamera();
+  moveStudents(gameTime);
+  clouds.forEach((c,i)=>{c.position.x+=dt*(0.35+i*0.06);if(c.position.x>34)c.position.x=-34;});
+  const flag=school.getObjectByName("flag");if(flag)flag.rotation.y=Math.sin(now*0.006)*0.35;
+  fountain.children[3].position.y=1.95+Math.sin(now*0.005)*0.14;
+  paukiJump=Math.max(0,paukiJump-dt*1.6);
+  pauki.position.y=Math.abs(Math.sin(now*0.0022))*0.16+Math.sin(paukiJump*Math.PI)*0.9;
+  const flap=Math.sin(now*0.012)*0.25+paukiJump*0.7;
+  wingL.rotation.z=0.45+flap;wingR.rotation.z=-0.45-flap;
+  schoolPop=Math.max(0,schoolPop-dt*4);
+  const sq=1+Math.sin(schoolPop*Math.PI)*0.045;
+  school.scale.set(sq,2-sq,sq);
+  plots.forEach((g,i)=>{
+    popT[i]=Math.max(0,popT[i]-dt*2.2);
+    const s=1+Math.sin(popT[i]*Math.PI)*0.13;g.scale.set(s,s,s);
+  });
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];p.life+=dt;p.vy-=9.5*dt;
+    p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;
+    p.m.rotation.y+=p.spin*dt;
+    if(p.life>=p.max||p.m.position.y<0.15){scene.remove(p.m);particles.splice(i,1);}
+  }
+  renderer.render(scene,camera);
+}
+requestAnimationFrame(frame);
+
+/* Test-/Debug-Zugang */
+window.PaukiTycoon={state,buy,showQuiz,refreshUI,
+  schoolScreenPos(){const v=new THREE.Vector3(0,2.4,-3.6).project(camera);
+    const r=canvas.getBoundingClientRect();
+    return{x:r.left+(v.x*0.5+0.5)*r.width,y:r.top+(-v.y*0.5+0.5)*r.height};}};
+</script>
+</body>
+</html>
